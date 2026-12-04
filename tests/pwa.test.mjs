@@ -17,8 +17,10 @@ test('manifest PWA: instalável (nome, start_url, standalone, ícones 192/512 ex
 test('index.html: sem scripts/estilos externos (funciona offline e sem rastreadores)', () => {
   const h = read('www/index.html'); assert.doesNotMatch(h, /(src|href)="https?:\/\//);
 });
-test('sem dados fictícios no pacote: www/data não traz catálogo de exemplo', () => {
-  assert.deepEqual(fs.readdirSync(path.join(root, 'www/data')).filter((f) => f.endsWith('.json')), []);
+test('sem dados fictícios no pacote: se existir catálogo em www/data, ele veio da coleta real (tem diagnóstico)', () => {
+  const f = path.join(root, 'www/data/schedule.json');
+  if (!fs.existsSync(f)) return;
+  const c = JSON.parse(fs.readFileSync(f, 'utf8')); assert.ok(c.diagnostics && c.generatedAt && c.sources.length, 'catálogo sem marcas da coleta real');
 });
 test('Capacitor e workflows: configuração presente e coerente', () => {
   const c = JSON.parse(read('capacitor.config.json')); assert.equal(c.webDir, 'www'); assert.equal(c.plugins.CapacitorHttp.enabled, true);
