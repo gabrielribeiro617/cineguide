@@ -8,6 +8,7 @@ import { parseIngressoPresales } from '../www/js/sources/ingresso.js';
 import { buildCatalog } from '../www/js/catalog.js';
 import { tmdbEnrich, mergeTmdb } from '../www/js/tmdb.js';
 import { isoDate } from '../www/js/util.js';
+import { robotsOk } from './robots.mjs';
 
 const CFG = JSON.parse(fs.readFileSync(new URL('../config/sources.json', import.meta.url), 'utf8'));
 const OUT = new URL('../www/data/schedule.json', import.meta.url);
@@ -16,6 +17,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const diag = { warnings: [], requests: 0 };
 
 async function get(url) {
+  const rb = await robotsOk(url, fetch, UA);
+  if (!rb.ok) throw new Error(`${rb.why} para ${url}: não vou acessar`);
   diag.requests++;
   const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'pt-BR,pt;q=0.9', Accept: 'text/html' }, signal: AbortSignal.timeout(25000) });
   if (!r.ok) throw new Error(`HTTP ${r.status} em ${url}`);
@@ -27,7 +30,9 @@ const now = new Date();
 const base = CFG.adorocinemaCinemaUrl;
 const pages = [];
 // 1) hoje
-const todayParsed = parseAdoroCinema(await get(base), { cinemaUrl: base });
+let todayParsed;
+try { todayParsed = parseAdoroCinema(await get(base), { cinemaUrl: base }); }
+catch (e) { console.error(`FALHA NA FONTE PRINCIPAL: ${e.message}\nNenhum dado foi gravado; o app continua com a última programação publicada (e avisa se estiver desatualizada).`); process.exit(2); }
 if (!todayParsed.films.length || !todayParsed.sessions.length) throw new Error('Nenhum filme/sessão reconhecido na página do AdoroCinema: a estrutura pode ter mudado (ou o cinema está sem programação).');
 pages.push({ parsed: todayParsed });
 console.log(`hoje: ${todayParsed.films.length} filmes, ${todayParsed.sessions.length} sessões, datas ${todayParsed.dates.join(',')}`);
