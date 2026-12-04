@@ -17,8 +17,17 @@ jobs:
         with: { node-version: 22 }
       - name: Testes automatizados
         run: npm test
-      - name: Coletar programação
+      - name: Recuperar a programação já publicada (reserva se a coleta falhar)
+        run: |
+          OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr 'A-Z' 'a-z'); REPO="${GITHUB_REPOSITORY#*/}"
+          mkdir -p www/data
+          curl -fsS --max-time 20 "https://${OWNER}.github.io/${REPO}/data/schedule.json" -o www/data/schedule.json || rm -f www/data/schedule.json
+      - name: Diagnóstico das fontes
+        run: node scripts/diagnose.mjs
+        continue-on-error: true
+      - name: Coletar programação (se falhar, o site é publicado com os dados anteriores)
         run: node scripts/fetch-data.mjs
+        continue-on-error: true
         env: { TMDB_API_KEY: '${{ secrets.TMDB_API_KEY }}' }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
