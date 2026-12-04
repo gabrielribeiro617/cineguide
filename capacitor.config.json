@@ -1,0 +1,8 @@
+{
+  "appId": "br.com.cineguide.app",
+  "appName": "CineGuide",
+  "webDir": "www",
+  "backgroundColor": "#0f0a0c",
+  "android": { "allowMixedContent": false },
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}
