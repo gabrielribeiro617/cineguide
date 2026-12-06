@@ -51,3 +51,8 @@ test('Movie do JSON-LD: vários blocos na mesma página; prefere o com gêneros'
   const html = ld({ '@type': 'Movie', name: 'Entrando Numa Grande Fria' }) + ld({ '@type': 'Movie', name: 'Entrando Numa Grande Fria', genre: ['Comédia'], contentRating: '12', duration: 'PT1H45M' }) + ld({ '@type': 'MovieTheater', name: 'x' });
   const m = moviesFromHtml(html).get('entrando numa grande fria'); assert.deepEqual([m.genres, m.classification, m.duration], [['Comédia'], 12, 105]);
 });
+test('Movie aninhado em ScreeningEvent (workPerformed) também é encontrado', () => {
+  const ev = { '@type': 'ScreeningEvent', name: 'X — Normal, Dublado', startDate: '2026-12-06T14:30:00-03:00', workPerformed: { '@type': 'Movie', name: 'Jogos Vorazes: Amanhecer Na Colheita', genre: ['Aventura', 'Ação'], contentRating: '16', duration: 'PT2H39M' } };
+  const html = `<script type="application/ld+json">${JSON.stringify([ev])}</script>`;
+  const m = moviesFromHtml(html).get('jogos vorazes amanhecer na colheita'); assert.deepEqual([m.genres, m.classification, m.duration], [['Aventura', 'Ação'], 16, 159]);
+});

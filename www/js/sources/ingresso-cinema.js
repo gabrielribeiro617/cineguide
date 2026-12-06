@@ -8,7 +8,7 @@ import { norm } from '../util.js';
 
 export function extractJsonLd(html) {
   const out = [], re = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi; let m;
-  const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { out.push(x); if (x['@graph']) walk(x['@graph']); } };
+  const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { out.push(x); for (const v of Object.values(x)) if (v && typeof v === 'object') walk(v); } };   // percorre também objetos aninhados (ex.: Movie dentro de ScreeningEvent)
   while ((m = re.exec(html))) { try { walk(JSON.parse(m[1].trim())); } catch { /* bloco inválido: ignora */ } }
   return out;
 }

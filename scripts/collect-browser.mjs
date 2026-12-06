@@ -21,13 +21,19 @@ export async function collectIngressoBrowser({ cinemaUrl, homeUrl, horizon = 7, 
     let dates = datesFromText(text0, now); if (!dates.length) { warn('faixa de datas não reconhecida: só o dia atual'); dates = [{ token: null, iso: todayISO(now) }]; }
     const films = new Map(), sessions = new Map(); let prevSig = null;
     for (let i = 0; i < Math.min(horizon, dates.length); i++) {
-      const d = dates[i]; let text = text0;
+      const d = dates[i]; let text = text0, list;
       if (i > 0) {
         await sleep(delayMs);
-        try { await page.getByText(new RegExp(`\\b${d.token.replace('/', '\\/')}\\b`)).first().click({ timeout: 8000 }); await settle(page); text = await page.evaluate(() => document.body.innerText); }
-        catch (e) { warn(`data ${d.token}: não consegui abrir (${e.message.split('\n')[0]})`); break; }
+        try {
+          // elemento da faixa cujo texto é exatamente "QUA 09/12" (ou só "09/12"); espera a lista mudar (até ~5 tentativas)
+          await page.getByText(new RegExp(`^\\s*(?:HOJE|DOM|SEG|TER|QUA|QUI|SEX|S[ÁA]B)?\\s*${d.token.replace('/', '\\/')}\\s*$`, 'i')).first().click({ timeout: 8000 });
+        } catch (e) { warn(`data ${d.token}: não consegui abrir (${e.message.split('\n')[0]})`); break; }
+        for (let k = 0; k < 5; k++) {
+          await settle(page); text = await page.evaluate(() => document.body.innerText); list = parseProgramText(text, d.iso);
+          if (JSON.stringify(list.map((f) => [f.title, f.sessions.map((s) => s.time)])) !== prevSig) break;
+        }
       }
-      let list = parseProgramText(text, d.iso);
+      list = parseProgramText(text, d.iso);
       if (i === 0 && !list.length) {                                            // reserva: ScreeningEvent do JSON-LD
         const ld = parseIngressoCinema(html0, { cinemaUrl }); for (const f of ld.films) films.set(f.id, f); for (const s of ld.sessions) sessions.set([s.filmId, s.date, s.time, s.language, s.format].join('|'), s);
         warn('texto visível sem sessões reconhecidas; usando JSON-LD (parcial)');
