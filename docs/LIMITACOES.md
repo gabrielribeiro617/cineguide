@@ -1,6 +1,7 @@
 # Limitações conhecidas e o que ainda precisa de validação externa
 
 ## Não validado neste ambiente (precisa da 1ª execução no GitHub / num celular)
+0. **Fonte principal trocada:** o AdoroCinema recusa (403) os servidores do GitHub; a programação agora vem do Ingresso.com. Sem nota de público (o Ingresso.com não informa; TMDB opcional adiciona).
 1. **Parser de HTML real.** O ambiente de desenvolvimento não tinha acesso à internet no terminal. A estrutura das páginas foi lida a partir da renderização em texto de 03/12/2026 e os testes usam fixtures reconstruídas desse conteúdo. Na 1ª execução do workflow “Publicar PWA” o script **falha com mensagem clara** se não reconhecer filmes/sessões; nesse caso, ajuste `www/js/sources/adorocinema.js` (arquivo isolado e testado).
 2. **Parâmetro de data da fonte.** Não foi presumido. O script testa `date`, `d` e `day` e só aceita se a página devolvida contiver a data pedida. Se nenhum funcionar, só o(s) dia(s) presentes na página aparecem (o app informa isso). A coleta diária acumula a cada dia, mas o app mostra os dados do último snapshot, não histórico.
 3. **APK.** Não havia Android SDK/Gradle: o APK **não foi compilado aqui** e o workflow `android-apk.yml` não foi executado. A configuração (Capacitor 7, Java 21, `assembleDebug`) segue o fluxo padrão; se o Gradle reclamar de versão, o log do Actions indica. O APK é de depuração (assinado com a chave debug) e instala direto.

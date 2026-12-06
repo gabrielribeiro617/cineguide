@@ -1,8 +1,8 @@
 // Carregamento do catálogo: cache local (IndexedDB) -> snapshot publicado (mesma origem, sem CORS) -> consulta direta à fonte
 // (útil no APK, onde o CapacitorHttp ignora CORS). Se tudo falhar, usa o último catálogo salvo e avisa que pode estar desatualizado.
-import { SNAPSHOT_BASE_URL, CINEMA, CINEMA_URL, INGRESSO_URL } from './config.js';
+import { SNAPSHOT_BASE_URL, CINEMA, INGRESSO_CINEMA_URL, INGRESSO_URL } from './config.js';
 import { idbGet, idbSet } from './store.js';
-import { parseAdoroCinema } from './sources/adorocinema.js';
+import { collectIngresso } from './sources/ingresso-cinema.js';
 import { parseIngressoPresales } from './sources/ingresso.js';
 import { buildCatalog, needsRefresh } from './catalog.js';
 
@@ -24,12 +24,12 @@ async function fromSnapshot() {
   throw last;
 }
 async function fromDirect() {
-  const now = new Date();
-  const parsed = parseAdoroCinema(await fetchText(CINEMA_URL), { cinemaUrl: CINEMA_URL });
+  const now = new Date(), warnings = ['Consulta direta: apenas as datas presentes na página do cinema estão disponíveis.'];
+  const parsed = await collectIngresso((u) => fetchText(u), { cinemaUrl: INGRESSO_CINEMA_URL, delayMs: 400, warn: (w) => warnings.push(w) });
   if (!parsed.films.length || !parsed.sessions.length) throw new Error('página sem sessões reconhecidas');
   let presales = []; try { presales = parseIngressoPresales(await fetchText(INGRESSO_URL), { today: now }); } catch { /* pré-venda é opcional */ }
-  return buildCatalog([{ parsed }], { presales, now, cinema: { ...CINEMA, url: CINEMA_URL }, diagnostics: { warnings: ['Consulta direta: apenas o dia atual está disponível.'], direct: true },
-    sources: [{ name: 'AdoroCinema', url: CINEMA_URL, use: 'programação' }, { name: 'Ingresso.com', url: INGRESSO_URL, use: 'pré-vendas nacionais' }] });
+  return buildCatalog([{ parsed }], { presales, now, cinema: { ...CINEMA, url: INGRESSO_CINEMA_URL }, diagnostics: { warnings, direct: true },
+    sources: [{ name: 'Ingresso.com', url: INGRESSO_CINEMA_URL, use: 'programação, sessões, pré-vendas' }] });
 }
 
 export async function loadCatalog({ force = false } = {}) {

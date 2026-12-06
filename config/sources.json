@@ -1,8 +1,20 @@
 {
-  "cinema": { "name": "Cinemark Plaza Shopping Niterói", "address": "Rua XV de Novembro, 8 — Centro, Niterói/RJ" },
+  "cinema": {
+    "name": "Cinemark Plaza Shopping Niterói",
+    "address": "Rua XV de Novembro, 8 — Centro, Niterói/RJ"
+  },
   "adorocinemaCinemaUrl": "https://www.adorocinema.com/programacao/cinema-F0183/",
   "ingressoHomeUrl": "https://www.ingresso.com/",
   "horizonDays": 7,
-  "dateParamCandidates": ["date", "d", "day"],
-  "requestDelayMs": 1500
+  "dateParamCandidates": [
+    "date",
+    "d",
+    "day"
+  ],
+  "requestDelayMs": 1500,
+  "ingressoCinemaUrl": "https://www.ingresso.com/cinema/cinemark-plaza-shopping-niteroi",
+  "sourceOrder": [
+    "ingresso",
+    "adorocinema"
+  ]
 }

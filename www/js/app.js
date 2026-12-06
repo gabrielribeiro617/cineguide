@@ -12,7 +12,7 @@ import { toSafeFilm } from './spoiler.js';
 
 const $v = document.getElementById('view'), $top = document.getElementById('top'), $tabs = document.getElementById('tabs');
 const S = { cat: null, load: { busy: true, error: null, source: null, checkedAt: null, offline: false }, mode: 'all', date: null, saved: ls.get('profile'), quiz: null, last: null, resDate: null, enrich: {} };
-const LANG = { dublado: 'Dublado', legendado: 'Legendado', original: 'Original' };
+const LANG = { dublado: 'Dublado', legendado: 'Legendado', original: 'Original', nacional: 'Nacional' };
 const fmtDay = (iso) => new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)).replace(/\./g, '');
 const fmtStamp = (iso) => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)).replace(/\./g, '');
 const safeUrl = (u) => (/^https:\/\//.test(u || '') ? esc(u) : '#');

@@ -18,7 +18,7 @@ test('index.html: sem scripts/estilos externos (funciona offline e sem rastreado
   const h = read('www/index.html'); assert.doesNotMatch(h, /(src|href)="https?:\/\//);
 });
 test('sem dados fictícios no pacote: se existir catálogo em www/data, ele veio da coleta real (tem diagnóstico)', () => {
-  const f = path.join(root, 'www/data/schedule.json');
+  const f = path.join(root, 'www/data/schedule.json');           // o Git não guarda pastas vazias: a pasta pode não existir
   if (!fs.existsSync(f)) return;
   const c = JSON.parse(fs.readFileSync(f, 'utf8')); assert.ok(c.diagnostics && c.generatedAt && c.sources.length, 'catálogo sem marcas da coleta real');
 });
