@@ -1,4 +1,5 @@
 name: Publicar PWA
+# Roda a cada push, todo dia às 06:00 (BRT) e às quintas às 10:30 (BRT), quando a Cinemark costuma renovar a programação.
 on:
   push: { branches: [main] }
   workflow_dispatch: {}
@@ -15,6 +16,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Instalar navegador (Playwright) para páginas que montam o conteúdo com JavaScript
+        run: npm install --no-save playwright && npx playwright install --with-deps chromium
+        continue-on-error: true
       - name: Testes automatizados
         run: npm test
       - name: Recuperar a programação já publicada (reserva se a coleta falhar)
@@ -24,6 +28,9 @@ jobs:
           curl -fsS --max-time 20 "https://${OWNER}.github.io/${REPO}/data/schedule.json" -o www/data/schedule.json || rm -f www/data/schedule.json
       - name: Diagnóstico das fontes
         run: node scripts/diagnose.mjs
+        continue-on-error: true
+      - name: Diagnóstico com navegador
+        run: node scripts/diagnose-render.mjs
         continue-on-error: true
       - name: Coletar programação (se falhar, o site é publicado com os dados anteriores)
         run: node scripts/fetch-data.mjs
