@@ -2,7 +2,7 @@
 const V = 'cg-shell-v1', IMG = 'cg-img-v1';
 const SHELL = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/util.js', 'js/spoiler.js', 'js/traits.js', 'js/questionnaire.js', 'js/recommend.js', 'js/catalog.js', 'js/config.js',
-  'js/store.js', 'js/data.js', 'js/tmdb.js', 'js/sources/adorocinema.js', 'js/sources/ingresso.js', 'js/sources/ingresso-cinema.js'];
+  'js/store.js', 'js/data.js', 'js/tmdb.js', 'js/sources/adorocinema.js', 'js/sources/ingresso.js', 'js/sources/ingresso-cinema.js', 'js/sources/ingresso-text.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => ![V, IMG].includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

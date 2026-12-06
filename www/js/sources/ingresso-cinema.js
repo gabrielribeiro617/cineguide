@@ -43,9 +43,8 @@ export function parseIngressoCinema(html, { cinemaUrl } = {}) {
   return { films: [...films.values()], sessions: [...sessions.values()], dates: [...dates].sort(), cinemaUrl };
 }
 
-const isoMinutes = (d) => { if (Number.isFinite(+d)) return +d; const m = String(d || '').match(/^PT(?:(\d+)H)?(?:(\d+)M)?/); return m ? (+m[1] || 0) * 60 + (+m[2] || 0) || null : null; };
-export function parseIngressoFilm(html) {
-  const mv = extractJsonLd(html).find((x) => /\bMovie\b/.test(types(x)) && x.name); if (!mv) return null;
+const isoMinutes = (d) => { if (Number.isFinite(+d) && d !== '' && d != null) return +d; const m = String(d || '').match(/^PT(?:(\d+)H)?(?:(\d+)M)?/); return m ? (+m[1] || 0) * 60 + (+m[2] || 0) || null : null; };
+export function movieMeta(mv) {
   const rating = String(mv.contentRating ?? ''); const rm = rating.match(/(\d{1,2})/);
   const img = [].concat(mv.image || []).map((i) => (typeof i === 'string' ? i : i?.url)).find((u) => /^https:\/\//.test(u || ''));
   return {
@@ -56,6 +55,19 @@ export function parseIngressoFilm(html) {
     posterUrl: img || null, releaseDate: /^\d{4}-\d{2}-\d{2}/.test(mv.datePublished || mv.dateCreated || '') ? String(mv.datePublished || mv.dateCreated).slice(0, 10) : undefined,
     synopsis: typeof mv.description === 'string' ? mv.description : null,       // só passa pelo portão anti-spoiler (spoiler.js) na montagem do catálogo
   };
+}
+export function parseIngressoFilm(html) {
+  const mv = extractJsonLd(html).find((x) => /\bMovie\b/.test(types(x)) && x.name); return mv ? movieMeta(mv) : null;
+}
+// Todos os blocos Movie de uma página (a página do cinema traz vários): nome normalizado -> metadados (prefere o bloco com gêneros).
+export function moviesFromHtml(html) {
+  const out = new Map();
+  for (const mv of extractJsonLd(html)) {
+    if (!/\bMovie\b/.test(types(mv)) || !mv.name) continue;
+    const m = movieMeta(mv), k = norm(m.name), prev = out.get(k);
+    if (!prev || (!prev.genres.length && m.genres.length)) out.set(k, m);
+  }
+  return out;
 }
 
 // get(url) -> Promise<string>. Compartilhado entre o script de coleta (GitHub Actions) e o app (modo direto no APK).
